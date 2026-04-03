@@ -1,0 +1,14 @@
+{
+  "name": "api-types",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Generated API types from the StoreIntel OpenAPI contract.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "types": "./src/index.ts",
+  "scripts": {
+    "test": "echo \"No tests for generated API types\""
+  }
+}
