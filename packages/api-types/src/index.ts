@@ -20,10 +20,119 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Authenticate a manager and issue a session */
+        post: operations["AuthController_login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refresh an authenticated session */
+        post: operations["AuthController_refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Log out and clear the refresh-token cookie */
+        post: operations["AuthController_logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: never;
+    schemas: {
+        LoginDto: {
+            /** @example manager@example.com */
+            email: string;
+            /** @example password123 */
+            password: string;
+        };
+        AuthUserDto: {
+            /** @example usr_123 */
+            id: string;
+            /** @example manager@example.com */
+            email: string;
+            /** @example Store */
+            firstName: string;
+            /** @example Manager */
+            lastName: string;
+        };
+        AuthStoreDto: {
+            /** @example st_123 */
+            id: string;
+            /** @example Ikeja Branch */
+            name: string;
+            /** @example NGN */
+            defaultCurrency: string;
+            /** @example Africa/Lagos */
+            timezone: string;
+        };
+        LoginResponseDataDto: {
+            /** @example jwt-access-token */
+            accessToken: string;
+            /** @example Bearer */
+            tokenType: string;
+            /** @example 900 */
+            expiresIn: number;
+            user: components["schemas"]["AuthUserDto"];
+            stores: components["schemas"]["AuthStoreDto"][];
+        };
+        LoginResponseDto: {
+            data: components["schemas"]["LoginResponseDataDto"];
+        };
+        AuthTokenDto: {
+            /** @example jwt-access-token */
+            accessToken: string;
+            /** @example Bearer */
+            tokenType: string;
+            /** @example 900 */
+            expiresIn: number;
+        };
+        RefreshResponseDto: {
+            data: components["schemas"]["AuthTokenDto"];
+        };
+        LogoutResponseDataDto: {
+            /** @example true */
+            loggedOut: boolean;
+        };
+        LogoutResponseDto: {
+            data: components["schemas"]["LogoutResponseDataDto"];
+        };
+    };
     responses: never;
     parameters: never;
     requestBodies: never;
@@ -46,6 +155,75 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    AuthController_login: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponseDto"];
+                };
+            };
+        };
+    };
+    AuthController_refresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefreshResponseDto"];
+                };
+            };
+        };
+    };
+    AuthController_logout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LogoutResponseDto"];
+                };
             };
         };
     };
