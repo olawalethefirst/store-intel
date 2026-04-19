@@ -3,6 +3,70 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
+  provider = "postgresql"
+}
+
+model User {
+  id                String                @id
+  email             String                @unique
+  passwordHash      String                @map("password_hash")
+  firstName         String                @map("first_name")
+  lastName          String                @map("last_name")
+  isActive          Boolean               @default(true) @map("is_active")
+  archivedAt        DateTime?             @map("archived_at")
+  lastLoginAt       DateTime?             @map("last_login_at")
+  createdAt         DateTime              @default(now()) @map("created_at")
+  updatedAt         DateTime              @updatedAt @map("updated_at")
+  refreshTokens     RefreshToken[]
+  storeMemberships  StoreUserMembership[]
+
+  @@map("users")
+  @@index([isActive], map: "users_is_active_idx")
+}
+
+model Store {
+  id               String                @id
+  name             String
+  defaultCurrency  String                @map("default_currency_code")
+  timezone         String
+  isActive         Boolean               @default(true) @map("is_active")
+  archivedAt       DateTime?             @map("archived_at")
+  createdAt        DateTime              @default(now()) @map("created_at")
+  updatedAt        DateTime              @updatedAt @map("updated_at")
+  memberships      StoreUserMembership[]
+
+  @@map("stores")
+  @@index([isActive], map: "stores_is_active_idx")
+  @@index([archivedAt], map: "stores_archived_at_idx")
+}
+
+model StoreUserMembership {
+  id        String   @id
+  storeId   String   @map("store_id")
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  store     Store    @relation(fields: [storeId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@map("store_user_memberships")
+  @@unique([storeId, userId], map: "store_user_memberships_store_id_user_id_key")
+  @@index([userId, storeId], map: "store_user_memberships_user_id_store_id_idx")
+}
+
+model RefreshToken {
+  id                String        @id
+  userId            String        @map("user_id")
+  tokenHash         String        @unique @map("token_hash")
+  expiresAt         DateTime      @map("expires_at")
+  revokedAt         DateTime?     @map("revoked_at")
+  replacedByTokenId String?       @unique @map("replaced_by_token_id")
+  lastUsedAt        DateTime?     @map("last_used_at")
+  createdAt         DateTime      @default(now()) @map("created_at")
+  user              User          @relation(fields: [userId], references: [id])
+  replacedByToken   RefreshToken? @relation("RefreshTokenReplacement", fields: [replacedByTokenId], references: [id])
+  replacedToken     RefreshToken? @relation("RefreshTokenReplacement")
+
+  @@map("refresh_tokens")
+  @@index([userId, expiresAt], map: "refresh_tokens_user_id_expires_at_idx")
+  @@index([revokedAt], map: "refresh_tokens_revoked_at_idx")
 }
