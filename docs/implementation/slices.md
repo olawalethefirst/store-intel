@@ -21,9 +21,10 @@ They do not own MVP scope, business rules, transport contract, persistence truth
 ### Ownership
 
 - `docs/implementation/slices.md` owns the high-level slice list, slice-completion checkboxes, and slice workspace conventions only.
-- Each slice detail document owns execution planning, implementation checklist tracking, iteration spec association, blockers, and done validation for its slice only.
+- Each slice detail document owns execution planning, implementation checklist tracking, iteration spec association, blockers, implementation review tracking, and done validation for its slice only.
 - Iteration specs are execution-planning artifacts for a single checklist item or implementation iteration within a slice.
 - Slice detail documents and iteration specs must not become new source-of-truth documents.
+- `docs/implementation/code-review-guardrails.md` owns implementation code review guardrails only. Slice detail documents may reference it for review and done validation, but they must not restate or replace it.
 
 ### Spec-driven iteration rule
 
@@ -48,6 +49,12 @@ Before generating or updating a slice detail document, the agent must review the
 Only the documents relevant to the slice should be included as governing inputs in the slice detail document.
 
 Before generating or updating an iteration spec, the agent must review the owner documents that govern the specific checklist item or iteration being planned.
+
+Before reviewing implementation for a checklist item or iteration, the agent must review:
+- the accepted iteration spec for that work
+- the owner documents that govern the implemented behavior
+- `docs/implementation/code-review-guardrails.md`
+- the framework-specific guardrail section relevant to the implementation being reviewed
 
 ### Required output structure
 
@@ -83,12 +90,32 @@ Each slice detail document must use this section order:
   - `done`
 - A checklist item may move into `in progress` only after its corresponding iteration spec has been reviewed and accepted.
 - Checklist items awaiting spec review must remain outside implementation-ready execution.
+- A checklist item may move into `review` only after the implementation for that item is complete enough for code review.
+- `review` must include implementation review against `docs/implementation/code-review-guardrails.md` and the applicable framework-specific guardrails.
+- A checklist item must not move to `done` until its implementation review passes.
 - Slice detail checklist items must reflect actual work completion and must not be reset unless the underlying work is no longer valid.
+
+### Checklist item granularity rule
+
+- Each slice detail checklist item should cover one independently reviewable behavior change.
+- When a slice detail checklist item is testable, add its corresponding test item as the next checklist item.
+- Keep implementation and testing as separate checklist item iterations unless combining them is explicitly required by the slice workflow.
+
+### Checklist item dependency-order rule
+
+- Delivery checklist items in each slice detail document must be ordered by implementation dependency where dependency exists.
+- Prerequisite items must appear before items that depend on them.
+- Items that can execute independently may appear in the same stage or group, but dependent items must not be listed ahead of their prerequisites.
+- If checklist items are grouped by stage rather than listed as one flat sequence, each stage must still preserve dependency-safe ordering.
+- Do not enumerate checklist items in a way that implies parallel readiness when upstream prerequisites are still incomplete.
+- When dependency order is uncertain, make the dependency explicit in the checklist item wording or in the `Dependencies` section rather than leaving the execution order implicit.
 
 ### Done rule
 
 - A slice may be marked complete in this document only when its slice detail document satisfies all of its done criteria.
 - Checklist items counted toward slice completion must have been implemented against reviewed iteration specs where required.
+- Checklist items counted toward slice completion must have passed implementation code review against `docs/implementation/code-review-guardrails.md` and the applicable framework-specific guardrails.
+- A checklist item under review, or with unresolved blocking review findings, does not count as done.
 
 ### Anti-drift rules
 
@@ -99,6 +126,7 @@ Each slice detail document must use this section order:
 - Do not reopen locked architecture decisions unless explicitly requested.
 - Prefer references to owner docs over copied rule text when a reference is sufficient.
 - Iteration specs must align to owner docs and must not become shadow source-of-truth artifacts.
+- Do not restate implementation code review guardrails inside slice detail documents when a reference to `docs/implementation/code-review-guardrails.md` is sufficient.
 
 ### Change rules
 

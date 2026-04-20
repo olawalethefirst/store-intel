@@ -1,10 +1,19 @@
+import './load-env';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { configureApp } from './setup-app';
+
+const PORT = process.env.API_PORT ?? 3001;
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  await app.listen(process.env.API_PORT ?? 3001);
+  configureApp(app);
+  await app.listen(PORT);
 }
-bootstrap().catch(() => {
-  console.log('Error bootstrapping API');
-});
+bootstrap()
+  .then(() => {
+    console.log('APP Started at port: ', PORT);
+  })
+  .catch(() => {
+    console.log('Error bootstrapping API');
+  });

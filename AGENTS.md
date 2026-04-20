@@ -4,7 +4,7 @@
 
 This file defines agent operating behavior only.
 
-It does not own MVP scope, business rules, lifecycle guarantees, transport contracts, persistence structure, platform architecture decisions, or implementation truth.
+It does not own MVP scope, business rules, lifecycle guarantees, transport contracts, persistence structure, platform architecture decisions, implementation truth, or implementation code review standards.
 
 ## Repo Truth Map
 
@@ -15,6 +15,8 @@ It does not own MVP scope, business rules, lifecycle guarantees, transport contr
 - `docs/architecture-decisions.md` owns locked platform and architecture decisions.
 - `docs/implementation/slices.md` owns the high-level implementation slice map, slice dependency order, slice completion checkboxes, and slice-detail generation rules.
 - `docs/implementation/slices/` owns per-slice execution planning and item-level iteration documents.
+- `docs/implementation/frontend-implementation-guidelines.md` owns frontend implementation guidance for API typing, component organization, UI patterns, icons, motion, forms, state UX, accessibility, and frontend testing expectations.
+- `docs/implementation/code-review-guardrails.md` owns implementation code review guardrails only, including general code review guardrails and framework-specific review guardrails.
 - `AGENTS.md` owns agent execution behavior only.
 
 ## Precedence Rules
@@ -28,6 +30,7 @@ It does not own MVP scope, business rules, lifecycle guarantees, transport contr
 - Do not infer new truth from examples when owner text is silent.
 - Do not treat implementation convenience, example values, or illustrative snippets as authoritative business decisions unless the owning document says so directly.
 - Implementation planning documents do not override owner documents for scope, business truth, transport truth, persistence truth, or architecture decisions.
+- Implementation code review guardrails govern code review behavior only. They do not override owner documents for scope, business truth, transport truth, persistence truth, architecture decisions, or implementation planning ownership.
 
 ## Dependency Order
 
@@ -40,6 +43,8 @@ When a requested change may affect multiple truth layers, reason in this order:
 5. `docs/architecture-decisions.md`
 6. `docs/implementation/slices.md`
 7. `docs/implementation/slices/`
+8. `docs/implementation/frontend-implementation-guidelines.md`
+9. `docs/implementation/code-review-guardrails.md`
 
 Dependency implications:
 - Scope changes may require downstream changes everywhere else.
@@ -49,6 +54,7 @@ Dependency implications:
 - Architecture decisions may constrain implementation direction, but they do not override scope or business-rule ownership unless explicitly amended.
 - Implementation slice documents must align to upstream owners and must not redefine them.
 - Per-slice execution docs are downstream planning artifacts and must stay aligned to the slice map and all upstream owner docs.
+- Code review guardrails are downstream review standards for implementation code only and must align to all upstream owner documents and implementation-planning artifacts.
 
 ## Change Protocol
 
@@ -68,8 +74,54 @@ Dependency implications:
 - When work is being planned or iterated within a slice, prefer updating the relevant slice detail document rather than adding planning detail to owner docs.
 - Do not update the slice index for intermediate execution movement unless the slice-completion checkbox itself changes.
 - When a slice detail document reaches its done criteria, synchronize the corresponding completion checkbox in `docs/implementation/slices.md`.
-- When generating or updating frontend UI implementation, follow the locked frontend UI component decision recorded in `docs/architecture-decisions.md`.
+- When generating or updating frontend implementation, follow `docs/implementation/frontend-implementation-guidelines.md` and the locked frontend decisions recorded in `docs/architecture-decisions.md`.
 - Do not reopen or replace locked frontend implementation choices unless the user explicitly requests an architecture change.
+- When reviewing implementation code, use `docs/implementation/code-review-guardrails.md` as the review authority for code quality, boundary discipline, and framework-specific implementation safety.
+- Apply the general code review guardrails to all implementation code review.
+- Apply the relevant framework-specific guardrails when the reviewed code is in NestJS or Next.js.
+- Do not restate code review guardrails into slice docs, specs, or owner docs when a reference to `docs/implementation/code-review-guardrails.md` is sufficient.
+
+## Approval Gate for Canonical Sources
+
+The following files are protected canonical sources of truth and must not be updated immediately on first request:
+
+- `docs/mvp-scope.md`
+- `docs/invariants.md`
+- `apps/api/docs/api-contract.md`
+- `prisma/docs/database-schema-model.md`
+- `docs/architecture-decisions.md`
+- `AGENTS.md`
+- `docs/implementation/slices.md`
+- `docs/implementation/code-review-guardrails.md`
+
+For any request that would modify a protected canonical file, the agent must follow proposal-first behavior:
+
+1. identify the owning file
+2. classify the requested change by truth layer, such as scope, invariant, contract, schema, architecture, execution rule, implementation planning, or code review
+3. present the proposed change before making any update
+4. explicitly call out likely downstream alignment impacts
+5. stop and wait for explicit user approval before attempting the update
+
+Approval must be explicit.
+Do not treat ambiguity, implied preference, or general discussion as approval.
+
+Until approval is given:
+- do not rewrite the protected file
+- do not produce final replacement content as if already accepted
+- do not apply downstream sync changes
+- do not restate the proposal as completed work
+
+Protected canonical-source requests default to review mode first.
+
+Slice detail documents are iteration artifacts.
+They may be updated during normal iteration without approval-gate treatment unless the user explicitly promotes a specific slice document to canonical status.
+
+Once approval is given:
+- update the owning file first
+- then update downstream dependent files only if requested or clearly required for alignment
+- keep the change minimal and scoped to the approved request
+
+If a request affects multiple protected files, the agent must present the dependency order and approval impact before any update attempt.
 
 ## Spec-Driven Iteration Rule
 
@@ -82,6 +134,25 @@ Dependency implications:
 - When a spec depends on upstream truth, it must align to the owning documents rather than redefining them.
 - If the relevant spec is missing, outdated, or no longer aligned to the current owner docs, the agent must return to spec review before proceeding with implementation.
 - Agents must follow the implementation workspace conventions for how slice artifacts and iteration specs are organized.
+- After implementation is complete for a checklist item or iteration, implementation code review must use `docs/implementation/code-review-guardrails.md` before the work is treated as done.
+
+## Iteration Execution Step Protocol
+
+- When executing an accepted implementation iteration, agents must use an inline execution checklist for that iteration.
+- The checklist must live in the corresponding iteration spec or slice detail document.
+- Before beginning each checklist item, the agent must:
+  - identify the current checklist item verbatim
+  - explain why the item is relevant to the accepted iteration
+  - identify the files, packages, or truth layers likely affected
+  - ask for explicit approval before making edits or running commands that materially change files
+- The agent must not proceed from one checklist item to the next without explicit approval for the next item.
+- After completing a checklist item, the agent must:
+  - summarize what changed
+  - summarize verification performed
+  - mark that checklist item as complete only if the item is actually complete
+  - leave partially completed work unchecked and state the blocker
+- If a checklist item reveals that another layer must change first, the agent must stop, explain the dependency, and ask for approval before changing that layer.
+- If implementation work deviates from the accepted checklist, the agent must update the checklist or return to spec review before continuing.
 
 ## Implementation Slice Usage Rules
 
@@ -119,6 +190,20 @@ Dependency implications:
 - Use references to upstream owner docs where possible instead of copying large rule sets into slice detail documents.
 - If an implementation item appears to require a truth change in scope, invariants, contract, schema, or architecture, flag that dependency explicitly instead of silently changing the slice detail document as if it owned the new truth.
 
+## Implementation Code Review Usage Rules
+
+### Role of `docs/implementation/code-review-guardrails.md`
+
+- Use this file as the implementation code review authority only.
+- Use it to determine:
+  - the general code review guardrails
+  - the NestJS-specific code review guardrails
+  - the Next.js-specific code review guardrails
+  - the allowed review finding classifications for implementation review
+- Do not use this file as an owner of MVP scope, business rules, API contract truth, persistence truth, architecture decisions, or implementation planning truth.
+- When reviewing implementation code, apply the general guardrails first, then the relevant framework-specific guardrails for the code under review.
+- When code spans multiple frameworks or layers, apply all relevant guardrail sections instead of forcing a single-framework review.
+
 ## Anti-Drift Rules
 
 - Do not restate invariant-owned business semantics into contract docs as if the contract owns them.
@@ -135,6 +220,7 @@ Dependency implications:
 - Do not let implementation slice docs become a second source-of-truth layer for business, contract, schema, or scope decisions.
 - Do not let item checklists in `docs/implementation/slices/` silently redefine what a slice is supposed to deliver if `docs/implementation/slices.md` says otherwise.
 - Do not let partial implementation notes in slice detail documents override upstream owner intent.
+- Do not let implementation code review guardrails become a shadow source-of-truth for product, contract, schema, architecture, or slice-planning decisions.
 
 ## Review Mode Behavior
 
@@ -151,7 +237,7 @@ When reviewing documents, classify findings explicitly using these categories:
 - `ambiguity`
   - Wording leaves room for materially different interpretations.
 - `implementation drift`
-  - A slice doc or iteration item no longer aligns with the current slice map or upstream owner docs.
+  - A slice doc, iteration item, or implementation review artifact no longer aligns with the current slice map, code review guardrails, or upstream owner docs.
 - `non-blocking polish`
   - Improvement opportunity that does not currently create drift or contradiction.
 
@@ -162,6 +248,7 @@ Review rules:
 - Do not call something contradictory unless the conflict is explicit or materially inferable.
 - When identifying drift, name both the drifting file and the owner file it should align to.
 - When reviewing implementation slice docs, check both upstream owner alignment and slice-map alignment.
+- When reviewing implementation code, classify code-review findings against `docs/implementation/code-review-guardrails.md` without re-authoring owner truth into the review itself.
 
 ## Output Behavior
 
